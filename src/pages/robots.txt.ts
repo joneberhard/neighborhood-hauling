@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { ALLOW_BOTS, BLOCK_BOTS } from '../data/ai-bots';
+import { ALLOW_BOTS, BLOCK_BOTS, CONTENT_SIGNAL } from '../data/ai-bots';
 
 export const GET: APIRoute = ({ site }) => {
   const sitemapUrl = site
@@ -10,7 +10,7 @@ export const GET: APIRoute = ({ site }) => {
   lines.push('# Strategy: allow normal + AI search/citation bots, block AI training crawlers.');
   lines.push('');
   lines.push('User-agent: *');
-  lines.push('Content-Signal: search=yes,ai-train=no,ai-input=no');
+  lines.push(`Content-Signal: ${CONTENT_SIGNAL}`);
   lines.push('Allow: /');
   lines.push('');
   lines.push('# === AI search / citation bots — explicitly allowed ===');

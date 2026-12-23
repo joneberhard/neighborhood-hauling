@@ -1,0 +1,10 @@
+{
+  "//": "GENERATED from the \"options\" of neighborhoodhaulingut.com in ghost-zero-toolkit/_playbooks/ai-readable-template/sites.json. Edit sites.json there, then run: node gen.mjs",
+  "exclude": [
+    "/reviews/"
+  ],
+  "remove": [
+    "section#reviews",
+    ".ba-card > div.items-center"
+  ]
+}
