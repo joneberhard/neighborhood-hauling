@@ -5,6 +5,6 @@
   ],
   "remove": [
     "section#reviews",
-    "section#proof"
+    ".ba-card > div.items-center"
   ]
 }

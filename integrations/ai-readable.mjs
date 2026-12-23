@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, TextNode } from 'node-html-parser';
 import TurndownService from 'turndown';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const OPTIONS_FILE = 'ai-readable.options.json';
 // Private pages, at any depth.
@@ -36,6 +36,12 @@ const DISPLAY_UTILITY = /^(block|flex|grid|inline|inline-block|inline-flex|inlin
 // Neighbours of these kinds are often laid out apart by CSS with no space in the HTML.
 const LOOSE_INLINE = new Set(['span', 'a', 'small', 'time']);
 const INLINE = new Set([...LOOSE_INLINE, 'strong', 'em', 'b', 'i', 'u', 's', 'abbr', 'mark', 'cite', 'q', 'code', 'data', 'dfn', 'del', 'ins', 'kbd']);
+// Inline elements that hold their own piece of text. sup and sub are left out on purpose.
+const TEXT_PIECES = new Set([...LOOSE_INLINE, 'strong', 'em', 'b', 'i', 'abbr', 'mark', 'cite', 'label']);
+// The ones that sites often restyle as a second line or a kicker against bare text.
+const SUBLINE = new Set(['span', 'small']);
+const EMAIL = /[^\s@]+@[^\s@]+\.\p{L}{2,}/u;
+const PHONE = /\+?\(?\d(?:[\s().\u2010-\u2013-]*\d){6,}/;
 const DISPLAY_CLASSES = new Set(['block', 'flex', 'grid']);
 const BLOCK_TAGS = 'h1, h2, h3, h4, h5, h6, p, div, ul, ol, li, section, article, figure, figcaption, table, blockquote, dl, dt, dd';
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
@@ -533,13 +539,20 @@ function clean(doc, root, extra) {
   // A header with a heading is a page or section intro. One without is chrome.
   for (const el of all('header')) if (!el.querySelector('h1, h2')) el.remove();
 
-  // FAQ buttons carry the question. Every other button is a control.
+  // FAQ buttons carry the question. A button can also wrap a photo or show an
+  // address or number. Every other button is a control.
   const panels = new Set(all('[id]').map((el) => el.getAttribute('id')));
   for (const b of all('button')) {
     const text = oneLine(spacedText(b));
     if (b.closest('h1, h2, h3, h4, h5, h6')) b.replaceWith(...b.childNodes);
     else if (text && panels.has(b.getAttribute('aria-controls'))) {
       b.replaceWith(parseHtml(`<p><strong>${escapeHtml(text)}</strong></p>`).firstChild);
+    } else if (b.querySelector('figcaption') || b.querySelectorAll('img').some((i) => oneLine(i.getAttribute('alt')))) {
+      // A lightbox button around a photo. The spaces keep pictures and captions apart.
+      for (const i of b.querySelectorAll('img')) i.replaceWith(i.toString(), ' ');
+      b.replaceWith(new TextNode(' '), ...b.childNodes, new TextNode(' '));
+    } else if (EMAIL.test(text) || PHONE.test(text)) {
+      b.replaceWith(parseHtml(`<span>${escapeHtml(text)}</span>`).firstChild); // copy-to-clipboard
     } else b.remove();
   }
 
@@ -556,6 +569,18 @@ function clean(doc, root, extra) {
   }
 }
 
+/**
+ * True when a span or small holding a phrase runs straight into bare text, such as
+ * "Men's Cut<span>Scissor or clipper</span>" or "<span>Good for</span>Weddings".
+ * A single word, or a lowercase continuation, is left joined, so no word is split.
+ */
+function phraseGlued(left, right) {
+  const [el, bare] = left.nodeType === 1 ? [left, right] : [right, left];
+  if (el?.nodeType !== 1 || bare?.nodeType !== 3 || !SUBLINE.has(tagOf(el))) return false;
+  return /\S\s+\S/.test(el.text.trim()) && oneLine(bare.text).length >= 2
+    && /[\p{Ll}\p{N}]$/u.test(left.text) && /^[\p{Lu}\p{N}]/u.test(right.text);
+}
+
 /** Puts a space between neighbouring elements that only CSS holds apart. */
 function spaceNeighbours(root) {
   for (const el of [root, ...root.querySelectorAll('*')]) {
@@ -569,6 +594,13 @@ function spaceNeighbours(root) {
       el.childNodes.splice(el.childNodes.indexOf(node), 0, space);
     };
     for (const child of [...el.childNodes]) {
+      const left = el.childNodes[el.childNodes.indexOf(child) - 1];
+      if (left && phraseGlued(left, child)) {
+        insertBefore(child);
+        prev = null; // the space is in; the rules below must not add another
+        run = ' ';
+        label = null;
+      }
       if (child.nodeType === 3) {
         if (label && /^\p{Lu}\p{Ll}/u.test(child.text)) insertBefore(child);
         if (child.rawText) { prev = null; label = null; run = child.text; }
@@ -584,7 +616,11 @@ function spaceNeighbours(root) {
         if (/[\p{L}\p{N}]$/u.test(before) && /^[\p{L}\p{N}]/u.test(text)) {
           // Two words run together. A single letter is a drop cap or an animation span.
           if (before.length >= 2 && text.length >= 2) insertBefore(child);
-        } else if (prev && LOOSE_INLINE.has(tag) && LOOSE_INLINE.has(prev.tag) && !(before.length === 1 && text.length === 1)
+        } else if (prev && TEXT_PIECES.has(tag) && TEXT_PIECES.has(prev.tag)
+          // span, a, small and time keep the looser length rule. The others need two characters each.
+          && (LOOSE_INLINE.has(tag) && LOOSE_INLINE.has(prev.tag)
+            ? !(before.length === 1 && text.length === 1)
+            : before.length >= 2 && text.length >= 2 && !before.endsWith('/') && !text.startsWith('/'))
           // "$" + "49" and a trailing "." stay joined.
           && !/[$(\[\u201c-]$/.test(before) && !/^[.,;:!?)%\]\u201d\u2019']/.test(text)) {
           insertBefore(child);
@@ -771,8 +807,8 @@ function markdownSection(site, pages, full = true) {
   return [
     '## Markdown copies',
     '',
-    ...(full ? [`- [Whole site as one Markdown file](${origin}/llms-full.txt): Every public page in one file.`, ''] : []),
-    `Every page in the sitemap is also served as Markdown at the same address with \`.md\` added${slashes ? ' (in place of the final slash)' : ''}, for example ${example.mdUrl}`,
+    ...(full ? [`- [Whole site as one Markdown file](${origin}/llms-full.txt): Every page that has a Markdown copy, in one file.`, ''] : []),
+    `Most pages are also served as Markdown at the same address with \`.md\` added${slashes ? ' (in place of the final slash)' : ''}, for example ${example.mdUrl}`,
   ].join('\n') + '\n';
 }
 
