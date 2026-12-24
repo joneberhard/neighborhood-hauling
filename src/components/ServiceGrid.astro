@@ -21,7 +21,7 @@ import ServiceIcon from "./ServiceIcon.astro";
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
       {services.map((s) => (
-        <a href={`/services/${s.slug}`} class="group block bg-white border-2 border-brand-black p-7 card-shadow hover:translate-y-[-4px] transition-transform">
+        <a href={`/services/${s.slug}/`} class="group block bg-white border-2 border-brand-black p-7 card-shadow hover:translate-y-[-4px] transition-transform">
           <div class="size-14 bg-brand-black flex items-center justify-center mb-5 transform skew-x-[-12deg]">
             <div class="transform skew-x-[12deg]">
               <ServiceIcon icon={s.icon} />
