@@ -3,7 +3,7 @@ import { services } from "../data/services";
 
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
-  href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+  href === "/" ? path === "/" : path === href || path.startsWith(href);
 
 type Sub = { label: string; href: string };
 type NavLink = { label: string; href?: string; overview?: string; sub?: Sub[] };
@@ -14,20 +14,20 @@ const navLinks: NavLink[] = [
   { label: "Home", href: "/" },
   {
     label: "Services",
-    href: "/services",
+    href: "/services/",
     overview: "All Services",
-    sub: services.map((s) => ({ label: s.title, href: `/services/${s.slug}` })),
+    sub: services.map((s) => ({ label: s.title, href: `/services/${s.slug}/` })),
   },
-  { label: "Pricing", href: "/pricing" },
+  { label: "Pricing", href: "/pricing/" },
   {
     label: "Company",
     sub: [
-      { label: "About Mou", href: "/about" },
-      { label: "Reviews", href: "/reviews" },
+      { label: "About Mou", href: "/about/" },
+      { label: "Reviews", href: "/reviews/" },
       { label: "FAQ", href: "/#faq" },
     ],
   },
-  { label: "Contact", href: "/contact" },
+  { label: "Contact", href: "/contact/" },
 ];
 
 // A sub-item only counts as "active" when it's a real page on the current path
@@ -131,7 +131,7 @@ const mLink = "block display italic text-3xl py-3 hover:text-brand-yellow transi
           <span class="font-mono text-white group-hover:text-brand-yellow transition-colors">(801) 516-4149</span>
         </a>
 
-        <a href="/contact" class="hidden sm:inline-flex btn-skew bg-brand-yellow text-brand-black text-sm sm:text-base font-bold">
+        <a href="/contact/" class="hidden sm:inline-flex btn-skew bg-brand-yellow text-brand-black text-sm sm:text-base font-bold">
           <span>Get Free Quote</span>
         </a>
 
@@ -233,7 +233,7 @@ const mLink = "block display italic text-3xl py-3 hover:text-brand-yellow transi
     })}
 
     <div class="mt-8 space-y-4">
-      <a href="/contact" class="btn-skew bg-brand-yellow text-brand-black text-base w-full justify-center flex">
+      <a href="/contact/" class="btn-skew bg-brand-yellow text-brand-black text-base w-full justify-center flex">
         <span>Get Free Quote</span>
       </a>
       <a href="tel:+18015164149" class="flex items-center gap-3 px-1 py-3" data-umami-event="cta-call" data-umami-event-location="header">

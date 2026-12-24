@@ -53,8 +53,8 @@ if (reviewSchemaBlocks) schemas.push(...reviewSchemaBlocks);
       description={service.short}
       breadcrumb={[
         { label: "Home", href: "/" },
-        { label: "Services", href: "/services" },
-        { label: service.title, href: `/services/${service.slug}` },
+        { label: "Services", href: "/services/" },
+        { label: service.title, href: `/services/${service.slug}/` },
       ]}
     />
 
@@ -100,12 +100,12 @@ if (reviewSchemaBlocks) schemas.push(...reviewSchemaBlocks);
             <div class="bg-brand-yellow text-brand-black p-7 card-shadow">
               <div class="font-mono text-[10px] tracking-widest">PRICING</div>
               <p class="text-base sm:text-lg mt-3 leading-relaxed">{service.pricingNote}</p>
-              <a href="/pricing" class="mt-5 inline-flex items-center gap-2 font-mono text-xs tracking-widest font-bold border-b-2 border-brand-black hover:gap-3 transition-all">
+              <a href="/pricing/" class="mt-5 inline-flex items-center gap-2 font-mono text-xs tracking-widest font-bold border-b-2 border-brand-black hover:gap-3 transition-all">
                 SEE FULL PRICING <span>&gt;&gt;</span>
               </a>
             </div>
 
-            <a href="/contact" class="block bg-brand-black text-white p-7 hover:translate-y-[-3px] transition-transform border-2 border-brand-yellow">
+            <a href="/contact/" class="block bg-brand-black text-white p-7 hover:translate-y-[-3px] transition-transform border-2 border-brand-yellow">
               <div class="font-mono text-[10px] tracking-widest text-brand-yellow">GET YOUR QUOTE</div>
               <p class="display italic text-2xl mt-2 text-white">Send a Photo, Get a Price.</p>
               <div class="mt-4 font-mono text-xs text-white/70">Most quotes back within minutes during business hours.</div>
@@ -131,11 +131,11 @@ if (reviewSchemaBlocks) schemas.push(...reviewSchemaBlocks);
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <div class="flex items-end justify-between mb-8 flex-wrap gap-4">
           <h2 class="display text-3xl sm:text-4xl text-white">Other Services</h2>
-          <a href="/services" class="font-mono text-xs tracking-widest text-brand-yellow hover:underline">SEE ALL &gt;&gt;</a>
+          <a href="/services/" class="font-mono text-xs tracking-widest text-brand-yellow hover:underline">SEE ALL &gt;&gt;</a>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {otherServices.map((s) => (
-            <a href={`/services/${s.slug}`} class="group block bg-brand-black border-2 border-brand-yellow/50 hover:border-brand-yellow p-6 transition-colors">
+            <a href={`/services/${s.slug}/`} class="group block bg-brand-black border-2 border-brand-yellow/50 hover:border-brand-yellow p-6 transition-colors">
               <div class="size-12 bg-brand-yellow flex items-center justify-center mb-4 transform skew-x-[-12deg]">
                 <div class="transform skew-x-[12deg]">
                   <ServiceIcon icon={s.icon} className="w-6 h-6 text-brand-black" />
